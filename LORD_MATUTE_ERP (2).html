@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LORD MATUTE — ERP Corporativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C87A;
+  --gold-dark: #9A7A30;
+  --gold-glow: rgba(201,168,76,0.15);
+  --black: #0A0A0B;
+  --surface: #111114;
+  --surface2: #18181C;
+  --surface3: #1E1E24;
+  --border: rgba(201,168,76,0.15);
+  --border-strong: rgba(201,168,76,0.35);
+  --text: #F0EDE8;
+  --text-muted: #7A7870;
+  --text-dim: #4A4845;
+  --red: #E05252;
+  --green: #4CAF82;
+  --blue: #5B8DEF;
+  --sidebar-w: 260px;
+  --header-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--black);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── LOGIN ── */
+#login-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--black);
+  display: flex; align-items: center; justify-content: center;
+}
+.login-card {
+  width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 48px 40px;
+  text-align: center;
+  animation: fadeUp .6s ease;
+}
+.login-logo { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: var(--gold); letter-spacing: 4px; }
+.login-sub { font-size: 11px; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 36px; }
+.login-card input {
+  width: 100%; padding: 13px 16px; margin-bottom: 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-size: 14px; outline: none;
+  transition: border-color .2s;
+}
+.login-card input:focus { border-color: var(--gold); }
+.btn-login {
+  width: 100%; padding: 14px; background: var(--gold);
+  color: var(--black); font-weight: 700; font-size: 15px;
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; letter-spacing: 1px;
+  transition: background .2s, transform .1s;
+}
+.btn-login:hover { background: var(--gold-light); transform: translateY(-1px); }
+.login-hint { font-size: 12px; color: var(--text-dim); margin-top: 16px; font-family: 'JetBrains Mono', monospace; }
+#login-error { color: var(--red); font-size: 13px; margin-top: 8px; display: none; }
+
+/* ── MAIN LAYOUT ── */
+#app { display: none; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 100; overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo .brand { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--gold); letter-spacing: 3px; }
+.sidebar-logo .phase { font-size: 10px; color: var(--gold-dark); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+.sidebar-section { padding: 20px 16px 8px; }
+.sidebar-section-label { font-size: 10px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; padding: 0 8px; margin-bottom: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px; cursor: pointer;
+  font-size: 13.5px; color: var(--text-muted); font-weight: 500;
+  transition: all .18s; margin-bottom: 2px; text-decoration: none;
+}
+.nav-item:hover { background: var(--gold-glow); color: var(--text); }
+.nav-item.active { background: var(--gold-glow); color: var(--gold); border: 1px solid var(--border); }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge { margin-left: auto; background: var(--gold); color: var(--black); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+
+.sidebar-user {
+  margin-top: auto; padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.user-avatar { width: 36px; height: 36px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--black); font-size: 14px; }
+.user-info .name { font-size: 13px; font-weight: 600; }
+.user-info .role { font-size: 11px; color: var(--text-muted); }
+.btn-logout { margin-left: auto; background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all .2s; }
+.btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+/* HEADER */
+.header {
+  position: fixed; top: 0; left: var(--sidebar-w); right: 0;
+  height: var(--header-h);
+  background: rgba(10,10,11,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 28px;
+  z-index: 90; gap: 16px;
+}
+.header-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); letter-spacing: 2px; }
+.header-sub { font-size: 12px; color: var(--text-muted); }
+.header-spacer { flex: 1; }
+.header-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 14px; width: 220px;
+}
+.header-search input { background: none; border: none; color: var(--text); font-size: 13px; outline: none; width: 100%; }
+.header-search input::placeholder { color: var(--text-dim); }
+.notif-btn { position: relative; background: none; border: 1px solid var(--border); color: var(--text-muted); width: 36px; height: 36px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+.notif-btn:hover { border-color: var(--gold); color: var(--gold); }
+.notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--gold); border-radius: 50%; }
+.date-badge { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); background: var(--surface2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; }
+
+/* MAIN */
+.main-content {
+  margin-left: var(--sidebar-w);
+  padding-top: var(--header-h);
+  min-height: 100vh;
+}
+.page { display: none; padding: 28px; }
+.page.active { display: block; animation: fadeUp .3s ease; }
+
+/* SECTION HEADER */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.section-title { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--text); letter-spacing: 2px; }
+.section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* GOLD LINE */
+.gold-line { width: 40px; height: 3px; background: var(--gold); border-radius: 2px; margin-bottom: 20px; }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+  position: relative; overflow: hidden;
+  transition: border-color .2s, transform .2s;
+  cursor: pointer;
+}
+.kpi-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--gold), transparent); }
+.kpi-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+.kpi-value { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--text); letter-spacing: 1px; line-height: 1; }
+.kpi-value.gold { color: var(--gold); }
+.kpi-value.green { color: var(--green); }
+.kpi-value.red { color: var(--red); }
+.kpi-delta { font-size: 12px; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+.kpi-icon { position: absolute; top: 16px; right: 16px; font-size: 22px; opacity: 0.25; }
+[contenteditable="true"] { outline: none; border-bottom: 1px dashed var(--gold-dark); transition: border-color .2s; }
+[contenteditable="true"]:focus { border-bottom-color: var(--gold); }
+
+/* CHARTS */
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+}
+.chart-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.chart-title span { color: var(--gold); }
+.charts-row3 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 28px; }
+
+/* TABLES */
+.table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+.table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.table-title { font-size: 13px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: 1px; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 11px 16px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); background: var(--surface2); text-align: left; border-bottom: 1px solid var(--border); font-weight: 500; }
+td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--gold-glow); }
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: .5px; }
+.badge.green { background: rgba(76,175,130,0.15); color: var(--green); }
+.badge.gold { background: rgba(201,168,76,0.15); color: var(--gold); }
+.badge.red { background: rgba(224,82,82,0.15); color: var(--red); }
+.badge.blue { background: rgba(91,141,239,0.15); color: var(--blue); }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s; border: none; font-family: 'DM Sans', sans-serif; }
+.btn-primary { background: var(--gold); color: var(--black); }
+.btn-primary:hover { background: var(--gold-light); }
+.btn-outline { background: none; border: 1px solid var(--border-strong); color: var(--text); }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-danger { background: none; border: 1px solid rgba(224,82,82,0.3); color: var(--red); }
+.btn-danger:hover { background: rgba(224,82,82,0.1); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 6px; }
+
+/* FORMS */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
+.form-control {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px; color: var(--text);
+  font-size: 13px; outline: none; transition: border-color .2s; font-family: 'DM Sans', sans-serif; width: 100%;
+}
+.form-control:focus { border-color: var(--gold); }
+select.form-control option { background: var(--surface2); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px); z-index: 1000;
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 16px; width: 540px; max-width: 95vw; max-height: 90vh;
+  overflow-y: auto; animation: fadeUp .25s ease;
+}
+.modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; color: var(--gold); }
+.modal-close { background: none; border: 1px solid var(--border); color: var(--text-muted); width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ALERT CARDS */
+.alerts-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.alert-card { background: var(--surface); border-radius: 10px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; border-left: 3px solid; }
+.alert-card.warning { border-left-color: var(--gold); }
+.alert-card.danger { border-left-color: var(--red); }
+.alert-card.success { border-left-color: var(--green); }
+.alert-card .alert-icon { font-size: 20px; margin-top: 1px; }
+.alert-card .alert-text strong { font-size: 13px; font-weight: 600; display: block; margin-bottom: 2px; }
+.alert-card .alert-text span { font-size: 12px; color: var(--text-muted); }
+
+/* ESF / CONTABLE */
+.esf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.esf-column { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.esf-section-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; font-weight: 700; }
+.esf-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+.esf-row:last-child { border-bottom: none; }
+.esf-total { display: flex; justify-content: space-between; padding: 12px 0 0; font-weight: 700; font-size: 15px; color: var(--gold); border-top: 1px solid var(--border); margin-top: 8px; }
+.esf-amount { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+.esf-cuadre { background: var(--gold-glow); border: 1px solid var(--border-strong); border-radius: 10px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+
+/* AMORTIZATION TABLE */
+.amort-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.amort-result { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+.amort-highlight { color: var(--gold); font-weight: 700; }
+
+/* ASSETS */
+.assets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.asset-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: all .2s; }
+.asset-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.asset-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.asset-name { font-weight: 600; font-size: 15px; }
+.asset-code { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+.asset-vals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.asset-val-item { background: var(--surface2); border-radius: 6px; padding: 8px; }
+.asset-val-label { font-size: 10px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 1px; }
+.asset-val-num { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--gold); font-weight: 600; margin-top: 2px; }
+.dep-bar { height: 4px; background: var(--surface2); border-radius: 2px; margin-top: 12px; overflow: hidden; }
+.dep-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; transition: width .5s; }
+
+/* GALLERY */
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.gallery-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: all .2s; }
+.gallery-item:hover { border-color: var(--border-strong); transform: scale(1.02); }
+.gallery-img { width: 100%; height: 150px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+.gallery-info { padding: 12px; }
+.gallery-area { font-size: 12px; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+.gallery-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.gallery-drop { border: 2px dashed var(--border-strong); border-radius: 12px; padding: 40px; text-align: center; margin-bottom: 24px; cursor: pointer; transition: all .2s; background: var(--surface); }
+.gallery-drop:hover { border-color: var(--gold); background: var(--gold-glow); }
+.gallery-drop-icon { font-size: 36px; margin-bottom: 8px; }
+.gallery-drop p { color: var(--text-muted); font-size: 13px; }
+
+/* CONFIG */
+.config-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.config-title { font-size: 14px; font-weight: 700; margin-bottom: 20px; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+.config-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.config-item:last-child { border-bottom: none; }
+.config-label strong { font-size: 13px; display: block; }
+.config-label span { font-size: 11px; color: var(--text-muted); }
+.toggle { width: 40px; height: 22px; background: var(--surface2); border-radius: 11px; position: relative; cursor: pointer; transition: background .2s; border: 1px solid var(--border); }
+.toggle.on { background: var(--gold); }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: white; border-radius: 50%; transition: left .2s; }
+.toggle.on::after { left: 20px; }
+
+/* SUNAT */
+.sunat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.sunat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+.sunat-card .sunat-icon { font-size: 28px; margin-bottom: 8px; }
+.sunat-card .sunat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); }
+.sunat-card .sunat-val { font-family: 'JetBrains Mono', monospace; font-size: 24px; color: var(--gold); font-weight: 700; margin-top: 4px; }
+.regime-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.regime-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; cursor: pointer; transition: all .2s; }
+.regime-card.selected { border-color: var(--gold); background: var(--gold-glow); }
+.regime-card .regime-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.regime-card .regime-desc { font-size: 12px; color: var(--text-muted); }
+
+/* REPORTES */
+.report-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.report-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; transition: all .2s; cursor: pointer; }
+.report-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.report-icon { font-size: 28px; }
+.report-name { font-weight: 700; font-size: 15px; }
+.report-desc { font-size: 12px; color: var(--text-muted); flex: 1; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; } 50% { opacity: 0.5; }
+}
+.live { animation: pulse 2s infinite; }
+
+/* PROGRESS */
+.progress-bar { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+.progress-fill.gold { background: var(--gold); }
+.progress-fill.green { background: var(--green); }
+.progress-fill.red { background: var(--red); }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* FINANCIAMIENTO SOCIO */
+.socio-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; background: var(--surface2); border-radius: 8px; padding: 12px 16px; }
+.socio-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); color: var(--black); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.socio-name { flex: 1; font-weight: 600; font-size: 14px; }
+.socio-pct { font-family: 'JetBrains Mono', monospace; color: var(--gold); font-size: 15px; font-weight: 700; }
+.socio-monto { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-size: 12px; }
+
+/* NOTIFICATION PANEL */
+.notif-panel {
+  position: fixed; top: var(--header-h); right: 0; width: 320px;
+  background: var(--surface); border-left: 1px solid var(--border);
+  bottom: 0; z-index: 200; transform: translateX(100%);
+  transition: transform .3s; overflow-y: auto; padding: 20px;
+}
+.notif-panel.open { transform: translateX(0); }
+.notif-item { padding: 14px; background: var(--surface2); border-radius: 10px; margin-bottom: 10px; border-left: 3px solid var(--gold); }
+.notif-item-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.notif-item-desc { font-size: 12px; color: var(--text-muted); }
+.notif-item-time { font-size: 11px; color: var(--text-dim); margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); transition: transform .3s; }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .header { left: 0; }
+  .charts-row, .charts-row3, .esf-grid { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">LORD MATUTE</div>
+    <div class="login-sub">Sistema ERP Corporativo · v1.0</div>
+    <input type="text" id="login-user" placeholder="Usuario" value="admin"/>
+    <input type="password" id="login-pass" placeholder="Contraseña" value=""/>
+    <button class="btn-login" onclick="doLogin()">INGRESAR AL SISTEMA</button>
+    <div id="login-error">Credenciales incorrectas</div>
+    <div class="login-hint">admin · lordmatute2026</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">LORD MATUTE</div>
+    <div class="phase">ERP Corporativo · 2026</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Principal</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Infraestructura</div>
+    <div class="nav-item" onclick="showPage('layouts',this)"><span class="icon">🏗️</span> Layouts del Local</div>
+    <div class="nav-item" onclick="showPage('activos',this)"><span class="icon">💼</span> Activos y Bienes</div>
+    <div class="nav-item" onclick="showPage('financiamiento',this)"><span class="icon">🏦</span> Financiamiento</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Finanzas</div>
+    <div class="nav-item" onclick="showPage('contable',this)"><span class="icon">📋</span> Estados Financieros</div>
+    <div class="nav-item" onclick="showPage('calculadora',this)"><span class="icon">🧮</span> Calculadora SBS</div>
+    <div class="nav-item" onclick="showPage('sunat',this)"><span class="icon">🇵🇪</span> SUNAT / UIT 2026</div>
+    <div class="nav-item" onclick="showPage('reportes',this)"><span class="icon">📈</span> Reportes</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Sistema</div>
+    <div class="nav-item" onclick="showPage('config',this)"><span class="icon">⚙️</span> Configuración</div>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">LM</div>
+    <div class="user-info">
+      <div class="name">Administrador</div>
+      <div class="role">Lord Matute ERP</div>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">Salir</button>
+  </div>
+</aside>
+
+<!-- HEADER -->
+<header class="header">
+  <div>
+    <div class="header-title" id="header-title">DASHBOARD</div>
+    <div class="header-sub">Resumen ejecutivo en tiempo real</div>
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-search">
+    <span>🔍</span>
+    <input type="text" placeholder="Buscar en el sistema..."/>
+  </div>
+  <div class="date-badge" id="date-badge"></div>
+  <button class="notif-btn" onclick="toggleNotif()"><span>🔔</span><span class="notif-dot"></span></button>
+</header>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <span style="font-weight:700;font-size:14px">Notificaciones</span>
+    <button onclick="toggleNotif()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:18px">×</button>
+  </div>
+  <div class="notif-item"><div class="notif-item-title">⚠️ Cuota próxima</div><div class="notif-item-desc">Préstamo BCP vence en 5 días. S/ 1,850</div><div class="notif-item-time">Hoy, 09:14</div></div>
+  <div class="notif-item" style="border-left-color:var(--green)"><div class="notif-item-title">✅ Activo registrado</div><div class="notif-item-desc">Display Nike - Vitrina registrado correctamente</div><div class="notif-item-time">Ayer, 15:30</div></div>
+  <div class="notif-item" style="border-left-color:var(--blue)"><div class="notif-item-title">📋 ESF actualizado</div><div class="notif-item-desc">Estado de Situación Financiera recalculado</div><div class="notif-item-time">Lun, 11:00</div></div>
+  <div class="notif-item" style="border-left-color:var(--gold)"><div class="notif-item-title">🇵🇪 UIT 2026</div><div class="notif-item-desc">UIT configurada: S/ 5,500 · SUNAT actualizado</div><div class="notif-item-time">01/01/2026</div></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Dashboard Ejecutivo</div>
+      <div class="section-sub">Lord Matute · Zapatillas Urbanas Premium</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <select class="form-control" style="width:140px" onchange="filterDashboard(this.value)">
+        <option>Este mes</option>
+        <option>Trimestre</option>
+        <option>Este año</option>
+        <option>Personalizado</option>
+      </select>
+      <button class="btn btn-outline btn-sm">⬇ Exportar</button>
+    </div>
+  </div>
+  <div class="gold-line"></div>
+
+  <!-- ALERTS -->
+  <div class="alerts-row">
+    <div class="alert-card warning"><div class="alert-icon">⚠️</div><div class="alert-text"><strong>Cuota BCP vence pronto</strong><span>Pago de S/ 1,850 en 5 días</span></div></div>
+    <div class="alert-card success"><div class="alert-icon">✅</div><div class="alert-text"><strong>ESF cuadrado</strong><span>Activo = Pasivo + Patrimonio ✓</span></div></div>
+    <div class="alert-card danger"><div class="alert-icon">📉</div><div class="alert-text"><strong>Inventario bajo</strong><span>Nike Air Max 90 — Stock crítico</span></div></div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">🏦</div>
+      <div class="kpi-label">Activos Totales</div>
+      <div class="kpi-value gold" id="kpi-activos" contenteditable="true">S/ 85,400</div>
+      <div class="kpi-delta up">▲ 12% vs mes anterior</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📉</div>
+      <div class="kpi-label">Pasivos Totales</div>
+      <div class="kpi-value red" id="kpi-pasivos" contenteditable="true">S/ 38,200</div>
+      <div class="kpi-delta down">▼ 3% vs mes anterior</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">💎</div>
+      <div class="kpi-label">Patrimonio Neto</div>
+      <div class="kpi-value green" id="kpi-patrimonio" contenteditable="true">S/ 47,200</div>
+      <div class="kpi-delta up">▲ 8% vs mes anterior</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-label">Inventario Valorizado</div>
+      <div class="kpi-value" id="kpi-inv" contenteditable="true">S/ 32,600</div>
+      <div class="kpi-delta up">▲ 5% vs mes anterior</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">💧</div>
+      <div class="kpi-label">Liquidez Corriente</div>
+      <div class="kpi-value gold" id="kpi-liq" contenteditable="true">2.38</div>
+      <div class="kpi-delta up">▲ Saludable</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🔄</div>
+      <div class="kpi-label">Capital de Trabajo</div>
+      <div class="kpi-value green" id="kpi-cap" contenteditable="true">S/ 18,400</div>
+      <div class="kpi-delta up">▲ Positivo</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">💳</div>
+      <div class="kpi-label">Deuda Pendiente</div>
+      <div class="kpi-value red" id="kpi-deuda" contenteditable="true">S/ 28,500</div>
+      <div class="kpi-delta down">▼ En reducción</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-label">Depreciación Acum.</div>
+      <div class="kpi-value" id="kpi-dep" contenteditable="true">S/ 4,820</div>
+      <div class="kpi-delta" style="color:var(--text-muted)">Acumulado 2024-2026</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">📈 <span>Flujo de Caja</span> — 12 meses</div>
+      <canvas id="chartFlujo" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🏷️ <span>Activos vs Pasivos</span> — Comparativo</div>
+      <canvas id="chartAPP" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="charts-row3">
+    <div class="chart-card">
+      <div class="chart-title">📦 <span>Marcas</span> — Stock por marca</div>
+      <canvas id="chartMarcas" height="180"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🎯 <span>Financiamiento</span></div>
+      <canvas id="chartFin" height="180"></canvas>
+    </div>
+  </div>
+
+  <!-- LAST MOVEMENTS TABLE -->
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">⚡ Últimos Movimientos</span>
+      <button class="btn btn-outline btn-sm">Ver todos</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Monto</th><th>Estado</th></tr></thead>
+      <tbody id="tb-movimientos">
+        <tr><td class="amort-result">#001</td><td>05/06/2026</td><td>Compra Nike Air Max 90 — 12 pares</td><td><span class="badge blue">Compra</span></td><td class="amort-result" style="color:var(--red)">- S/ 3,600</td><td><span class="badge green">Pagado</span></td></tr>
+        <tr><td>#002</td><td>04/06/2026</td><td>Cuota BCP Junio 2026</td><td><span class="badge gold">Financiero</span></td><td class="amort-result" style="color:var(--red)">- S/ 1,850</td><td><span class="badge gold">Pendiente</span></td></tr>
+        <tr><td>#003</td><td>03/06/2026</td><td>Venta Jordan 1 Retro — 3 pares</td><td><span class="badge green">Venta</span></td><td class="amort-result" style="color:var(--green)">+ S/ 2,100</td><td><span class="badge green">Confirmado</span></td></tr>
+        <tr><td>#004</td><td>02/06/2026</td><td>Venta Adidas Samba — 5 pares</td><td><span class="badge green">Venta</span></td><td class="amort-result" style="color:var(--green)">+ S/ 1,750</td><td><span class="badge green">Confirmado</span></td></tr>
+        <tr><td>#005</td><td>01/06/2026</td><td>Depreciación mensual activos fijos</td><td><span class="badge blue">Contable</span></td><td class="amort-result" style="color:var(--text-muted)">- S/ 380</td><td><span class="badge green">Registrado</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ LAYOUTS ══════════ -->
+<div class="page" id="page-layouts">
+  <div class="section-header">
+    <div><div class="section-title">Layouts del Local</div><div class="section-sub">Planos, áreas y galería visual del negocio</div></div>
+    <button class="btn btn-primary" onclick="openModal('modalLayout')">➕ Subir Layout</button>
+  </div>
+  <div class="gold-line"></div>
+
+  <div class="gallery-drop" onclick="document.getElementById('fileLayout').click()">
+    <div class="gallery-drop-icon">🏗️</div>
+    <p>Arrastra imágenes del local aquí o <strong style="color:var(--gold)">haz clic para subir</strong></p>
+    <p style="margin-top:4px;font-size:11px;color:var(--text-dim)">PNG, JPG, PDF — Máx. 10MB por archivo</p>
+    <input type="file" id="fileLayout" style="display:none" accept="image/*" multiple onchange="handleLayoutUpload(this)"/>
+  </div>
+
+  <div class="gallery-grid" id="gallery-grid">
+    <div class="gallery-item">
+      <div class="gallery-img">🏪</div>
+      <div class="gallery-info"><div class="gallery-area">Área de ventas</div><div class="gallery-desc">Piso principal · 45 m²</div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">01/03/2026</div></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-img">📦</div>
+      <div class="gallery-info"><div class="gallery-area">Almacén</div><div class="gallery-desc">Stock trasero · 20 m²</div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">01/03/2026</div></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-img">💰</div>
+      <div class="gallery-info"><div class="gallery-area">Caja / POS</div><div class="gallery-desc">Módulo de cobranza · 4 m²</div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">01/03/2026</div></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-img">👟</div>
+      <div class="gallery-info"><div class="gallery-area">Exhibición</div><div class="gallery-desc">Vitrinas premium · 30 m²</div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">15/03/2026</div></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-img">🚚</div>
+      <div class="gallery-info"><div class="gallery-area">Recepción merch.</div><div class="gallery-desc">Zona descarga · 8 m²</div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">15/03/2026</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ACTIVOS ══════════ -->
+<div class="page" id="page-activos">
+  <div class="section-header">
+    <div><div class="section-title">Activos y Bienes</div><div class="section-sub">Registro de activos tangibles e intangibles — PCGE 33/34</div></div>
+    <button class="btn btn-primary" onclick="openModal('modalActivo')">➕ Nuevo Activo</button>
+  </div>
+  <div class="gold-line"></div>
+
+  <!-- RESUMEN -->
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px">
+    <div class="kpi-card"><div class="kpi-label">Tangibles (PCGE 33)</div><div class="kpi-value gold" id="sum-tangibles">S/ 68,200</div></div>
+    <div class="kpi-card"><div class="kpi-label">Intangibles (PCGE 34)</div><div class="kpi-value gold" id="sum-intangibles">S/ 4,800</div></div>
+    <div class="kpi-card"><div class="kpi-label">Dep. Acumulada</div><div class="kpi-value red" id="sum-dep">S/ 4,820</div></div>
+    <div class="kpi-card"><div class="kpi-label">Valor Neto Libros</div><div class="kpi-value green" id="sum-vnl">S/ 68,180</div></div>
+  </div>
+
+  <div class="assets-grid" id="assets-grid">
+    <!-- JS rendered -->
+  </div>
+</div>
+
+<!-- ══════════ FINANCIAMIENTO ══════════ -->
+<div class="page" id="page-financiamiento">
+  <div class="section-header">
+    <div><div class="section-title">Financiamiento</div><div class="section-sub">Capital propio y financiamiento externo</div></div>
+    <button class="btn btn-primary" onclick="openModal('modalCredito')">➕ Nuevo Crédito</button>
+  </div>
+  <div class="gold-line"></div>
+
+  <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="kpi-card"><div class="kpi-label">Capital Propio (PCGE 50)</div><div class="kpi-value gold">S/ 28,000</div><div class="kpi-delta" style="color:var(--text-muted)">65% del financiamiento</div></div>
+    <div class="kpi-card"><div class="kpi-label">Financiamiento Externo</div><div class="kpi-value red">S/ 15,000</div><div class="kpi-delta" style="color:var(--text-muted)">35% del financiamiento</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total Financiado</div><div class="kpi-value green">S/ 43,000</div><div class="kpi-delta up">▲ Solvente</div></div>
+  </div>
+
+  <!-- SOCIOS -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold)">Capital Propio — Socios (PCGE 50)</div>
+      <button class="btn btn-outline btn-sm" onclick="openModal('modalSocio')">➕ Socio</button>
+    </div>
+    <div id="socios-list">
+      <div class="socio-row">
+        <div class="socio-avatar">JM</div>
+        <div><div class="socio-name" contenteditable="true">José Matute</div><div class="socio-monto">S/ 16,800</div></div>
+        <div class="socio-pct" contenteditable="true">60%</div>
+      </div>
+      <div class="socio-row">
+        <div class="socio-avatar">RM</div>
+        <div><div class="socio-name" contenteditable="true">Rosa Matute</div><div class="socio-monto">S/ 11,200</div></div>
+        <div class="socio-pct" contenteditable="true">40%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRÉDITOS -->
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">🏦 Créditos y Préstamos</span>
+    </div>
+    <table>
+      <thead><tr><th>Entidad</th><th>Tipo</th><th>Monto</th><th>TEA</th><th>Cuota/mes</th><th>Vencimiento</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="tb-creditos">
+        <tr><td>BCP</td><td>Préstamo personal</td><td class="amort-result">S/ 12,000</td><td class="amort-result">24%</td><td class="amort-result">S/ 1,850</td><td>Dic 2026</td><td><span class="badge gold">Activo</span></td><td><button class="btn btn-outline btn-sm btn-icon" title="Ver cronograma" onclick="showPage('calculadora')">📊</button></td></tr>
+        <tr><td>Interbank</td><td>Tarjeta de crédito</td><td class="amort-result">S/ 3,000</td><td class="amort-result">38%</td><td class="amort-result">S/ 320</td><td>Mar 2027</td><td><span class="badge red">Riesgo</span></td><td><button class="btn btn-outline btn-sm btn-icon">📊</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ CONTABLE ══════════ -->
+<div class="page" id="page-contable">
+  <div class="section-header">
+    <div><div class="section-title">Estados Financieros</div><div class="section-sub">ESF · Estado de Resultados · Flujo de Caja</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline btn-sm">📄 PDF</button>
+      <button class="btn btn-outline btn-sm">📊 Excel</button>
+    </div>
+  </div>
+  <div class="gold-line"></div>
+
+  <!-- CUADRE -->
+  <div class="esf-cuadre">
+    <div><strong style="color:var(--gold)">⚖️ Ecuación Contable</strong><div style="font-size:12px;color:var(--text-muted);margin-top:2px">ACTIVO = PASIVO + PATRIMONIO</div></div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:14px"><span style="color:var(--green)">S/ 85,400</span> = <span style="color:var(--red)">S/ 38,200</span> + <span style="color:var(--gold)">S/ 47,200</span></div>
+    <div><span class="badge green">✓ CUADRADO</span></div>
+  </div>
+
+  <!-- ESF -->
+  <div class="esf-grid">
+    <div class="esf-column">
+      <div class="esf-section-title">ACTIVOS</div>
+      <div style="font-size:11px;text-transform:uppercase;color:var(--text-dim);letter-spacing:1px;margin-bottom:8px">Activo Corriente</div>
+      <div class="esf-row"><span>Caja y Efectivo</span><span class="esf-amount" contenteditable="true">S/ 8,200</span></div>
+      <div class="esf-row"><span>Cuentas por cobrar</span><span class="esf-amount" contenteditable="true">S/ 3,400</span></div>
+      <div class="esf-row"><span>Inventario (zapatillas)</span><span class="esf-amount" contenteditable="true">S/ 32,600</span></div>
+      <div class="esf-row" style="font-weight:600;color:var(--text)"><span>Sub-total corriente</span><span class="esf-amount" style="color:var(--gold)">S/ 44,200</span></div>
+      <div class="divider"></div>
+      <div style="font-size:11px;text-transform:uppercase;color:var(--text-dim);letter-spacing:1px;margin-bottom:8px">Activo No Corriente</div>
+      <div class="esf-row"><span>Muebles y vitrinas</span><span class="esf-amount" contenteditable="true">S/ 18,000</span></div>
+      <div class="esf-row"><span>Equipos POS</span><span class="esf-amount" contenteditable="true">S/ 6,200</span></div>
+      <div class="esf-row"><span>Intangibles (marca/SW)</span><span class="esf-amount" contenteditable="true">S/ 4,800</span></div>
+      <div class="esf-row"><span style="color:var(--red)">(–) Dep. acumulada</span><span class="esf-amount" style="color:var(--red)">– S/ 4,820</span></div>
+      <div class="esf-row" style="font-weight:600"><span>Sub-total no corriente</span><span class="esf-amount" style="color:var(--gold)">S/ 24,180</span></div>
+      <div class="esf-total"><span>TOTAL ACTIVOS</span><span>S/ 68,380</span></div>
+    </div>
+
+    <div class="esf-column">
+      <div class="esf-section-title">PASIVOS Y PATRIMONIO</div>
+      <div style="font-size:11px;text-transform:uppercase;color:var(--text-dim);letter-spacing:1px;margin-bottom:8px">Pasivo Corriente</div>
+      <div class="esf-row"><span>Préstamo BCP</span><span class="esf-amount" contenteditable="true">S/ 12,000</span></div>
+      <div class="esf-row"><span>Tarjeta Interbank</span><span class="esf-amount" contenteditable="true">S/ 3,000</span></div>
+      <div class="esf-row"><span>Tributos por pagar</span><span class="esf-amount" contenteditable="true">S/ 1,800</span></div>
+      <div class="esf-row"><span>Cuentas por pagar</span><span class="esf-amount" contenteditable="true">S/ 5,600</span></div>
+      <div class="esf-row" style="font-weight:600"><span>Sub-total pasivo</span><span class="esf-amount" style="color:var(--red)">S/ 22,400</span></div>
+      <div class="divider"></div>
+      <div style="font-size:11px;text-transform:uppercase;color:var(--text-dim);letter-spacing:1px;margin-bottom:8px">Patrimonio (PCGE 50)</div>
+      <div class="esf-row"><span>Capital social</span><span class="esf-amount" contenteditable="true">S/ 28,000</span></div>
+      <div class="esf-row"><span>Resultados acumulados</span><span class="esf-amount" contenteditable="true">S/ 12,400</span></div>
+      <div class="esf-row"><span>Utilidad del período</span><span class="esf-amount" contenteditable="true">S/ 5,580</span></div>
+      <div class="esf-row" style="font-weight:600"><span>Sub-total patrimonio</span><span class="esf-amount" style="color:var(--green)">S/ 45,980</span></div>
+      <div class="esf-total"><span>TOTAL PASIVO+PATRIM.</span><span>S/ 68,380</span></div>
+    </div>
+  </div>
+
+  <!-- ESTADO DE RESULTADOS -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px">
+    <div class="esf-section-title">Estado de Resultados — Junio 2026</div>
+    <div class="esf-row"><span>Ventas Netas</span><span class="esf-amount" contenteditable="true">S/ 24,800</span></div>
+    <div class="esf-row"><span style="color:var(--red)">(–) Costo de Ventas</span><span class="esf-amount" contenteditable="true">– S/ 14,200</span></div>
+    <div class="esf-row" style="font-weight:700"><span>Utilidad Bruta</span><span class="esf-amount" style="color:var(--gold)">S/ 10,600</span></div>
+    <div class="divider"></div>
+    <div class="esf-row"><span style="color:var(--red)">(–) Gastos operativos</span><span class="esf-amount" contenteditable="true">– S/ 3,800</span></div>
+    <div class="esf-row"><span style="color:var(--red)">(–) Depreciación mes</span><span class="esf-amount" contenteditable="true">– S/ 380</span></div>
+    <div class="esf-row"><span style="color:var(--red)">(–) Intereses financieros</span><span class="esf-amount" contenteditable="true">– S/ 240</span></div>
+    <div class="esf-row" style="font-weight:700"><span>Utilidad antes IR</span><span class="esf-amount" style="color:var(--gold)">S/ 6,180</span></div>
+    <div class="esf-row"><span style="color:var(--red)">(–) IR 29.5%</span><span class="esf-amount" contenteditable="true">– S/ 600</span></div>
+    <div class="esf-total"><span>UTILIDAD NETA</span><span style="color:var(--green)">S/ 5,580</span></div>
+  </div>
+
+  <!-- FLUJO CAJA -->
+  <div class="chart-card">
+    <div class="chart-title">💸 <span>Flujo de Caja</span> — Proyección 12 meses</div>
+    <canvas id="chartFlujo2" height="160"></canvas>
+  </div>
+</div>
+
+<!-- ══════════ CALCULADORA SBS ══════════ -->
+<div class="page" id="page-calculadora">
+  <div class="section-header">
+    <div><div class="section-title">Calculadora SBS</div><div class="section-sub">Simulador de amortización basado en criterios SBS Perú</div></div>
+  </div>
+  <div class="gold-line"></div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px">
+    <div class="amort-controls">
+      <div class="form-group"><label>Monto (S/.)</label><input type="number" id="amort-monto" class="form-control" value="12000" oninput="calcAmort()"/></div>
+      <div class="form-group"><label>TEA (%)</label><input type="number" id="amort-tea" class="form-control" value="24" step="0.1" oninput="calcAmort()"/></div>
+      <div class="form-group"><label>Plazo (meses)</label><input type="number" id="amort-plazo" class="form-control" value="12" oninput="calcAmort()"/></div>
+      <div class="form-group"><label>Método</label>
+        <select id="amort-metodo" class="form-control" onchange="calcAmort()">
+          <option value="frances">Francesa (cuota fija)</option>
+          <option value="aleman">Alemana (capital fijo)</option>
+          <option value="bullet">Americana (bullet)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- RESUMEN CUOTAS -->
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+      <div class="kpi-card"><div class="kpi-label">Cuota mensual</div><div class="kpi-value gold" id="res-cuota">S/ 1,132</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total intereses</div><div class="kpi-value red" id="res-int">S/ 1,584</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total a pagar</div><div class="kpi-value" id="res-total">S/ 13,584</div></div>
+      <div class="kpi-card"><div class="kpi-label">TEM equivalente</div><div class="kpi-value gold" id="res-tem">1.82%</div></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><span class="table-title">📋 Cronograma de Amortización</span><button class="btn btn-outline btn-sm">⬇ Excel</button></div>
+    <div style="max-height:400px;overflow-y:auto">
+      <table>
+        <thead><tr><th>Cuota</th><th>Fecha</th><th>Saldo Inicial</th><th>Amortización</th><th>Interés</th><th>Cuota Total</th><th>Saldo Final</th></tr></thead>
+        <tbody id="tb-amort"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SUNAT ══════════ -->
+<div class="page" id="page-sunat">
+  <div class="section-header">
+    <div><div class="section-title">SUNAT / UIT 2026</div><div class="section-sub">Tributación peruana, regímenes y obligaciones</div></div>
+  </div>
+  <div class="gold-line"></div>
+
+  <div class="sunat-grid">
+    <div class="sunat-card"><div class="sunat-icon">🇵🇪</div><div class="sunat-label">UIT 2026</div><div class="sunat-val" contenteditable="true">S/ 5,500</div></div>
+    <div class="sunat-card"><div class="sunat-icon">📊</div><div class="sunat-label">IGV por pagar</div><div class="sunat-val" contenteditable="true">S/ 1,242</div></div>
+    <div class="sunat-card"><div class="sunat-icon">💰</div><div class="sunat-label">IR estimado</div><div class="sunat-val" contenteditable="true">S/ 600</div></div>
+    <div class="sunat-card"><div class="sunat-icon">📅</div><div class="sunat-label">Próx. declaración</div><div class="sunat-val" style="font-size:16px">18/06/2026</div></div>
+  </div>
+
+  <div style="margin-bottom:16px;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted)">Régimen Tributario Activo</div>
+  <div class="regime-cards">
+    <div class="regime-card selected" onclick="selectRegime(this,'RUS')"><div class="regime-name">RUS</div><div class="regime-desc">Nuevo Régimen Único Simplificado · Hasta S/ 96,000/año</div></div>
+    <div class="regime-card" onclick="selectRegime(this,'RER')"><div class="regime-name">RER</div><div class="regime-desc">Régimen Especial de Renta · 1.5% mensual sobre ventas</div></div>
+    <div class="regime-card" onclick="selectRegime(this,'MYPE')"><div class="regime-name">MYPE Tributario</div><div class="regime-desc">10% primeras 15 UIT · 29.5% resto. Hasta 1,700 UIT</div></div>
+    <div class="regime-card" onclick="selectRegime(this,'General')"><div class="regime-name">Régimen General</div><div class="regime-desc">IR 29.5% sobre utilidad neta. Sin límite de ventas</div></div>
+  </div>
+
+  <div class="table-card" style="margin-top:24px">
+    <div class="table-header"><span class="table-title">📅 Calendario SUNAT — Obligaciones 2026</span></div>
+    <table>
+      <thead><tr><th>Obligación</th><th>Periodicidad</th><th>Próximo venc.</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Declaración mensual IGV - Renta</td><td>Mensual</td><td>18/06/2026</td><td><span class="badge gold">Pendiente</span></td></tr>
+        <tr><td>PDT 621 - IGV</td><td>Mensual</td><td>18/06/2026</td><td><span class="badge gold">Pendiente</span></td></tr>
+        <tr><td>Declaración Anual IR</td><td>Anual</td><td>31/03/2027</td><td><span class="badge green">OK</span></td></tr>
+        <tr><td>Libros electrónicos (SLE-PLE)</td><td>Mensual</td><td>18/06/2026</td><td><span class="badge blue">Opcional</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ REPORTES ══════════ -->
+<div class="page" id="page-reportes">
+  <div class="section-header">
+    <div><div class="section-title">Reportes y Exportación</div><div class="section-sub">Descarga de informes financieros, contables y de activos</div></div>
+  </div>
+  <div class="gold-line"></div>
+  <div class="report-cards">
+    <div class="report-card"><div class="report-icon">📋</div><div class="report-name">Estado de Situación Financiera</div><div class="report-desc">ESF completo con activos, pasivos y patrimonio cuadrado</div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm">📄 PDF</button><button class="btn btn-outline btn-sm">📊 Excel</button></div></div>
+    <div class="report-card"><div class="report-icon">📈</div><div class="report-name">Estado de Resultados</div><div class="report-desc">Ventas, costos, utilidad bruta y neta del período</div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm">📄 PDF</button><button class="btn btn-outline btn-sm">📊 Excel</button></div></div>
+    <div class="report-card"><div class="report-icon">💸</div><div class="report-name">Flujo de Caja</div><div class="report-desc">Proyección mensual de ingresos y egresos a 12 meses</div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm">📄 PDF</button><button class="btn btn-outline btn-sm">📊 Excel</button></div></div>
+    <div class="report-card"><div class="report-icon">💼</div><div class="report-name">Reporte de Activos</div><div class="report-desc">Inventario de bienes con depreciación y valor neto</div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm">📄 PDF</button><button class="btn btn-outline btn-sm">📊 Excel</button></div></div>
+    <div class="report-card"><div class="report-icon">🏦</div><div class="report-name">Cronograma de Créditos</div><div class="report-desc">Tabla de amortización de todos los préstamos activos</div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm">📄 PDF</button><button class="btn btn-outline btn-sm">📊 Excel</button></div></div>
+    <div class="report-card"><div class="report-icon">🇵🇪</div><div class="report-name">Reporte SUNAT</div><div class="report-desc">IGV, IR, tributos y obligaciones del período fiscal</div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm">📄 PDF</button><button class="btn btn-outline btn-sm">📊 Excel</button></div></div>
+    <div class="report-card"><div class="report-icon">📦</div><div class="report-name">Inventario de Zapatillas</div><div class="report-desc">Stock por marca, modelo, talla y valorización</div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm">📄 PDF</button><button class="btn btn-outline btn-sm">📊 Excel</button></div></div>
+    <div class="report-card"><div class="report-icon">📉</div><div class="report-name">Reporte de Depreciación</div><div class="report-desc">Depreciación acumulada y valor residual de activos</div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm">📄 PDF</button><button class="btn btn-outline btn-sm">📊 Excel</button></div></div>
+  </div>
+</div>
+
+<!-- ══════════ CONFIGURACIÓN ══════════ -->
+<div class="page" id="page-config">
+  <div class="section-header"><div><div class="section-title">Configuración</div><div class="section-sub">Parámetros del sistema, empresa y seguridad</div></div></div>
+  <div class="gold-line"></div>
+
+  <div class="config-section">
+    <div class="config-title">📋 Datos del Negocio</div>
+    <div class="form-row">
+      <div class="form-group"><label>Razón Social</label><input class="form-control" value="Lord Matute E.I.R.L."/></div>
+      <div class="form-group"><label>RUC</label><input class="form-control" value="20612345678"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Dirección</label><input class="form-control" value="Jr. Comercio 245, Lima"/></div>
+      <div class="form-group"><label>Teléfono / WhatsApp</label><input class="form-control" value="987654321"/></div>
+    </div>
+    <button class="btn btn-primary">💾 Guardar cambios</button>
+  </div>
+
+  <div class="config-section">
+    <div class="config-title">⚙️ Parámetros Financieros</div>
+    <div class="form-row">
+      <div class="form-group"><label>UIT 2026 (S/.)</label><input class="form-control" type="number" value="5500"/></div>
+      <div class="form-group"><label>IGV (%)</label><input class="form-control" type="number" value="18"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Régimen tributario</label>
+        <select class="form-control"><option>RUS</option><option>RER</option><option>MYPE Tributario</option><option>Régimen General</option></select>
+      </div>
+      <div class="form-group"><label>Moneda</label>
+        <select class="form-control"><option>Soles (S/.)</option><option>Dólares (USD)</option></select>
+      </div>
+    </div>
+    <button class="btn btn-primary">💾 Guardar</button>
+  </div>
+
+  <div class="config-section">
+    <div class="config-title">🔐 Seguridad y Acceso</div>
+    <div class="config-item"><div class="config-label"><strong>Cambiar contraseña</strong><span>Última modificación: 01/01/2026</span></div><button class="btn btn-outline btn-sm">Cambiar</button></div>
+    <div class="config-item"><div class="config-label"><strong>Autenticación 2FA</strong><span>Seguridad adicional</span></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    <div class="config-item"><div class="config-label"><strong>Logs de actividad</strong><span>Historial de cambios del sistema</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+  </div>
+
+  <div class="config-section">
+    <div class="config-title">🗄️ Sistema</div>
+    <div class="config-item"><div class="config-label"><strong>Versión ERP</strong><span>Lord Matute ERP v1.0 — 2026</span></div><span class="badge gold">Actualizado</span></div>
+    <div class="config-item"><div class="config-label"><strong>Almacenamiento local</strong><span>Datos guardados en navegador</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted)">2.4 MB</span></div>
+    <div class="config-item"><div class="config-label"><strong>Backup automático</strong><span>Exportar todos los datos</span></div><button class="btn btn-outline btn-sm">⬇ Exportar backup</button></div>
+    <div class="config-item"><div class="config-label"><strong>Resetear sistema</strong><span style="color:var(--red)">⚠️ Esta acción borra todos los datos</span></div><button class="btn btn-danger btn-sm">🗑 Resetear</button></div>
+  </div>
+</div>
+
+</main><!-- /main-content -->
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- MODAL ACTIVO -->
+<div class="modal-overlay" id="modalActivo">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">NUEVO ACTIVO</div>
+      <button class="modal-close" onclick="closeModal('modalActivo')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Nombre del bien</label><input class="form-control" id="act-nombre" placeholder="Vitrina exhibición Nike"/></div>
+        <div class="form-group"><label>Código</label><input class="form-control" id="act-codigo" placeholder="TAN-001"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Tipo</label>
+          <select class="form-control" id="act-tipo">
+            <option value="tangible">Tangible (PCGE 33)</option>
+            <option value="intangible">Intangible (PCGE 34)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Categoría</label>
+          <select class="form-control" id="act-cat">
+            <option>Muebles y Enseres</option>
+            <option>Maquinaria y Equipos</option>
+            <option>Equipos POS</option>
+            <option>Software</option>
+            <option>Marca/Publicidad</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Valor adquisición (S/.)</label><input class="form-control" type="number" id="act-valor" placeholder="8500"/></div>
+        <div class="form-group"><label>Vida útil (años)</label><input class="form-control" type="number" id="act-vida" placeholder="5"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Valor residual (S/.)</label><input class="form-control" type="number" id="act-residual" placeholder="500"/></div>
+        <div class="form-group"><label>Fecha de compra</label><input class="form-control" type="date" id="act-fecha"/></div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px"><label>Descripción / Observaciones</label><input class="form-control" id="act-desc" placeholder="Descripción del bien..."/></div>
+      <div class="form-group"><label>Tipo de financiamiento</label>
+        <select class="form-control" id="act-fin">
+          <option>Capital propio</option>
+          <option>Préstamo bancario</option>
+          <option>Tarjeta de crédito</option>
+          <option>Financiera</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalActivo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveActivo()">💾 Guardar Activo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CRÉDITO -->
+<div class="modal-overlay" id="modalCredito">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">NUEVO CRÉDITO</div>
+      <button class="modal-close" onclick="closeModal('modalCredito')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Entidad financiera</label><input class="form-control" id="cred-entidad" placeholder="BCP / Interbank..."/></div>
+        <div class="form-group"><label>Tipo</label>
+          <select class="form-control" id="cred-tipo">
+            <option>Préstamo personal</option>
+            <option>Tarjeta de crédito</option>
+            <option>Préstamo empresarial</option>
+            <option>Financiera</option>
+            <option>Préstamo familiar</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Monto (S/.)</label><input class="form-control" type="number" id="cred-monto"/></div>
+        <div class="form-group"><label>TEA (%)</label><input class="form-control" type="number" step="0.1" id="cred-tea"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Plazo (meses)</label><input class="form-control" type="number" id="cred-plazo"/></div>
+        <div class="form-group"><label>Fecha inicio</label><input class="form-control" type="date" id="cred-fecha"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalCredito')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCredito()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SOCIO -->
+<div class="modal-overlay" id="modalSocio">
+  <div class="modal" style="width:400px">
+    <div class="modal-header">
+      <div class="modal-title">NUEVO SOCIO</div>
+      <button class="modal-close" onclick="closeModal('modalSocio')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:14px"><label>Nombre del socio</label><input class="form-control" id="s-nombre" placeholder="Nombre completo"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Monto aportado (S/.)</label><input class="form-control" type="number" id="s-monto"/></div>
+        <div class="form-group"><label>Porcentaje (%)</label><input class="form-control" type="number" id="s-pct" placeholder="50"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalSocio')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSocio()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LAYOUT -->
+<div class="modal-overlay" id="modalLayout">
+  <div class="modal" style="width:460px">
+    <div class="modal-header">
+      <div class="modal-title">SUBIR LAYOUT</div>
+      <button class="modal-close" onclick="closeModal('modalLayout')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:14px"><label>Nombre del área</label><input class="form-control" id="lay-nombre" placeholder="Área de ventas principal"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Categoría</label>
+          <select class="form-control" id="lay-cat">
+            <option>Área de ventas</option><option>Almacén</option><option>Caja</option>
+            <option>Exhibición</option><option>Recepción merch.</option><option>Oficina</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Fecha</label><input class="form-control" type="date" id="lay-fecha"/></div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px"><label>Descripción</label><input class="form-control" id="lay-desc" placeholder="Descripción del espacio..."/></div>
+      <div class="gallery-drop" style="padding:24px" onclick="document.getElementById('lay-file').click()">
+        <div style="font-size:28px">📷</div>
+        <p style="margin-top:6px;font-size:12px">Clic para subir imagen del área</p>
+        <input type="file" id="lay-file" style="display:none" accept="image/*"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalLayout')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveLayout()">💾 Registrar</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<script>
+// ─── DATA STORE ───────────────────────────────────────
+const Store = {
+  activos: [
+    { id:1, nombre:'Vitrina exhibición Nike', codigo:'TAN-001', tipo:'tangible', cat:'Muebles y Enseres', valor:8500, vida:5, residual:500, fecha:'2024-03-01', fin:'Capital propio', dep: 0 },
+    { id:2, nombre:'POS y sistema caja', codigo:'TAN-002', tipo:'tangible', cat:'Equipos POS', valor:3200, vida:3, residual:200, fecha:'2024-03-01', fin:'Préstamo bancario', dep: 0 },
+    { id:3, nombre:'Muebles y estantes', codigo:'TAN-003', tipo:'tangible', cat:'Muebles y Enseres', valor:6500, vida:10, residual:500, fecha:'2024-03-01', fin:'Capital propio', dep: 0 },
+    { id:4, nombre:'Software ERP Lord Matute', codigo:'INT-001', tipo:'intangible', cat:'Software', valor:2800, vida:3, residual:0, fecha:'2024-06-01', fin:'Capital propio', dep: 0 },
+  ],
+  creditos: [],
+  socios: [],
+  layouts: [],
+};
+
+// Calcular depreciación mensual
+function getDepMensual(a) {
+  return ((a.valor - a.residual) / (a.vida * 12)).toFixed(2);
+}
+function getVNL(a) {
+  const hoy = new Date();
+  const inicio = new Date(a.fecha);
+  const meses = Math.max(0, (hoy.getFullYear()-inicio.getFullYear())*12 + (hoy.getMonth()-inicio.getMonth()));
+  const dep = Math.min(meses * parseFloat(getDepMensual(a)), a.valor - a.residual);
+  return (a.valor - dep).toFixed(2);
+}
+function getDepPct(a) {
+  const vnl = parseFloat(getVNL(a));
+  return Math.round((1 - (vnl - a.residual) / (a.valor - a.residual)) * 100);
+}
+
+// ─── LOGIN ────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('login-user').value;
+  const p = document.getElementById('login-pass').value;
+  if (u==='admin' && p==='lordmatute2026') {
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    initApp();
+  } else {
+    document.getElementById('login-error').style.display='block';
+  }
+}
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+
+// ─── NAVIGATION ──────────────────────────────────────
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = {dashboard:'DASHBOARD',layouts:'LAYOUTS DEL LOCAL',activos:'ACTIVOS Y BIENES',financiamiento:'FINANCIAMIENTO',contable:'ESTADOS FINANCIEROS',calculadora:'CALCULADORA SBS',sunat:'SUNAT / UIT 2026',reportes:'REPORTES',config:'CONFIGURACIÓN'};
+  const subs = {dashboard:'Resumen ejecutivo en tiempo real',layouts:'Planos y galería visual',activos:'Registro de bienes — PCGE 33/34',financiamiento:'Capital propio y financiamiento externo',contable:'ESF · Resultados · Flujo de Caja',calculadora:'Simulador de amortización SBS Perú',sunat:'Tributación peruana 2026',reportes:'Exportación de informes',config:'Parámetros del sistema'};
+  document.getElementById('header-title').textContent = titles[id]||id.toUpperCase();
+  document.querySelector('.header-sub').textContent = subs[id]||'';
+  if(id==='calculadora') calcAmort();
+  if(id==='activos') renderActivos();
+  if(id==='contable') renderFlujo2();
+}
+
+// ─── MODALS ───────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ─── ACTIVOS ─────────────────────────────────────────
+function renderActivos() {
+  const grid = document.getElementById('assets-grid');
+  if(!grid) return;
+  const ICONS = {'Muebles y Enseres':'🪑','Equipos POS':'💻','Software':'💾','Maquinaria y Equipos':'⚙️','Marca/Publicidad':'🎨'};
+  grid.innerHTML = Store.activos.map(a => {
+    const dep = getDepMensual(a);
+    const vnl = getVNL(a);
+    const pct = getDepPct(a);
+    const icon = ICONS[a.cat] || '📦';
+    return `<div class="asset-card">
+      <div class="asset-top">
+        <div>
+          <div style="font-size:24px;margin-bottom:6px">${icon}</div>
+          <div class="asset-name">${a.nombre}</div>
+          <div class="asset-code">${a.codigo} · ${a.tipo==='tangible'?'PCGE 33':'PCGE 34'}</div>
+        </div>
+        <span class="badge ${a.tipo==='tangible'?'gold':'blue'}">${a.cat}</span>
+      </div>
+      <div class="asset-vals">
+        <div class="asset-val-item"><div class="asset-val-label">Valor acq.</div><div class="asset-val-num">S/ ${a.valor.toLocaleString()}</div></div>
+        <div class="asset-val-item"><div class="asset-val-label">VNL actual</div><div class="asset-val-num">S/ ${parseFloat(vnl).toLocaleString()}</div></div>
+        <div class="asset-val-item"><div class="asset-val-label">Dep./mes</div><div class="asset-val-num">S/ ${dep}</div></div>
+        <div class="asset-val-item"><div class="asset-val-label">Vida útil</div><div class="asset-val-num">${a.vida} años</div></div>
+      </div>
+      <div class="dep-bar"><div class="dep-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px">
+        <span style="font-size:11px;color:var(--text-dim)">Depreciación: ${pct}%</span>
+        <span style="font-size:11px;color:var(--text-muted)">${a.fin}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function saveActivo() {
+  const a = {
+    id: Store.activos.length+1,
+    nombre: document.getElementById('act-nombre').value || 'Nuevo activo',
+    codigo: document.getElementById('act-codigo').value || `TAN-00${Store.activos.length+1}`,
+    tipo: document.getElementById('act-tipo').value,
+    cat: document.getElementById('act-cat').value,
+    valor: parseFloat(document.getElementById('act-valor').value)||0,
+    vida: parseFloat(document.getElementById('act-vida').value)||5,
+    residual: parseFloat(document.getElementById('act-residual').value)||0,
+    fecha: document.getElementById('act-fecha').value || new Date().toISOString().split('T')[0],
+    fin: document.getElementById('act-fin').value,
+  };
+  Store.activos.push(a);
+  closeModal('modalActivo');
+  renderActivos();
+}
+
+// ─── CRÉDITOS ─────────────────────────────────────────
+function saveCredito() {
+  const tr = document.createElement('tr');
+  const entidad = document.getElementById('cred-entidad').value;
+  const tipo = document.getElementById('cred-tipo').value;
+  const monto = document.getElementById('cred-monto').value;
+  const tea = document.getElementById('cred-tea').value;
+  const plazo = document.getElementById('cred-plazo').value;
+  const fecha = document.getElementById('cred-fecha').value;
+  const venc = fecha ? new Date(new Date(fecha).setMonth(new Date(fecha).getMonth()+parseInt(plazo))).toLocaleDateString('es-PE',{month:'short',year:'numeric'}) : '—';
+  const tea_num = parseFloat(tea)/100;
+  const tem = ((Math.pow(1+tea_num,1/12)-1)*100).toFixed(2);
+  const cuota = (monto * parseFloat(tem)/100 / (1-Math.pow(1+parseFloat(tem)/100,-plazo))).toFixed(0);
+  tr.innerHTML = `<td>${entidad}</td><td>${tipo}</td><td class="amort-result">S/ ${parseFloat(monto).toLocaleString()}</td><td class="amort-result">${tea}%</td><td class="amort-result">S/ ${parseInt(cuota).toLocaleString()}</td><td>${venc}</td><td><span class="badge gold">Activo</span></td><td><button class="btn btn-outline btn-sm btn-icon">📊</button></td>`;
+  document.getElementById('tb-creditos').appendChild(tr);
+  closeModal('modalCredito');
+}
+
+// ─── SOCIOS ───────────────────────────────────────────
+function saveSocio() {
+  const nombre = document.getElementById('s-nombre').value;
+  const monto = document.getElementById('s-monto').value;
+  const pct = document.getElementById('s-pct').value;
+  const initials = nombre.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const div = document.createElement('div');
+  div.className = 'socio-row';
+  div.innerHTML = `<div class="socio-avatar">${initials}</div><div><div class="socio-name" contenteditable="true">${nombre}</div><div class="socio-monto">S/ ${parseFloat(monto).toLocaleString()}</div></div><div class="socio-pct" contenteditable="true">${pct}%</div>`;
+  document.getElementById('socios-list').appendChild(div);
+  closeModal('modalSocio');
+}
+
+// ─── LAYOUTS ─────────────────────────────────────────
+function saveLayout() {
+  const nombre = document.getElementById('lay-nombre').value || 'Nuevo espacio';
+  const cat = document.getElementById('lay-cat').value;
+  const desc = document.getElementById('lay-desc').value;
+  const ICONS = {'Área de ventas':'🏪','Almacén':'📦','Caja':'💰','Exhibición':'👟','Recepción merch.':'🚚','Oficina':'🏢'};
+  const icon = ICONS[cat]||'🏗️';
+  const item = document.createElement('div');
+  item.className = 'gallery-item';
+  item.innerHTML = `<div class="gallery-img">${icon}</div><div class="gallery-info"><div class="gallery-area">${cat}</div><div class="gallery-desc">${nombre} · ${desc}</div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">${new Date().toLocaleDateString('es-PE')}</div></div>`;
+  document.getElementById('gallery-grid').appendChild(item);
+  closeModal('modalLayout');
+}
+
+function handleLayoutUpload(input) {
+  const files = input.files;
+  for(const f of files) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = `<img src="${e.target.result}" style="width:100%;height:150px;object-fit:cover"/><div class="gallery-info"><div class="gallery-area">Subida</div><div class="gallery-desc">${f.name}</div><div style="font-size:11px;color:var(--text-dim);margin-top:4px">${new Date().toLocaleDateString('es-PE')}</div></div>`;
+      document.getElementById('gallery-grid').appendChild(item);
+    };
+    reader.readAsDataURL(f);
+  }
+}
+
+// ─── CALCULADORA SBS ──────────────────────────────────
+function calcAmort() {
+  const M = parseFloat(document.getElementById('amort-monto').value)||0;
+  const TEA = parseFloat(document.getElementById('amort-tea').value)||0;
+  const n = parseInt(document.getElementById('amort-plazo').value)||1;
+  const metodo = document.getElementById('amort-metodo').value;
+  const TEM = Math.pow(1+TEA/100, 1/12) - 1;
+
+  document.getElementById('res-tem').textContent = (TEM*100).toFixed(4)+'%';
+
+  const tbody = document.getElementById('tb-amort');
+  tbody.innerHTML = '';
+
+  let rows = [];
+  let totalInt = 0;
+  let saldo = M;
+
+  if(metodo === 'frances') {
+    const cuota = M * TEM / (1 - Math.pow(1+TEM,-n));
+    document.getElementById('res-cuota').textContent = 'S/ '+cuota.toFixed(0);
+    for(let i=1;i<=n;i++) {
+      const int = saldo * TEM;
+      const amort = cuota - int;
+      totalInt += int;
+      const sf = saldo - amort;
+      rows.push({i, si:saldo, amort, int, cuota, sf: Math.max(0,sf)});
+      saldo = Math.max(0, sf);
+    }
+  } else if(metodo === 'aleman') {
+    const amort = M/n;
+    let cuotaVar = 0;
+    for(let i=1;i<=n;i++) {
+      const int = saldo * TEM;
+      const cuota = amort + int;
+      if(i===1) cuotaVar = cuota;
+      totalInt += int;
+      rows.push({i, si:saldo, amort, int, cuota, sf: Math.max(0,saldo-amort)});
+      saldo = Math.max(0,saldo-amort);
+    }
+    document.getElementById('res-cuota').textContent = 'Variable';
+  } else {
+    const int = M * TEM;
+    document.getElementById('res-cuota').textContent = 'S/ '+int.toFixed(0)+' (solo int.)';
+    for(let i=1;i<=n;i++) {
+      const amort = i===n ? M : 0;
+      totalInt += int;
+      rows.push({i, si:saldo, amort, int, cuota: amort+int, sf: i===n?0:saldo});
+    }
+  }
+
+  document.getElementById('res-int').textContent = 'S/ '+totalInt.toFixed(0);
+  document.getElementById('res-total').textContent = 'S/ '+(M+totalInt).toFixed(0);
+
+  const hoy = new Date();
+  rows.forEach(r => {
+    const fecha = new Date(hoy.getFullYear(), hoy.getMonth()+r.i, hoy.getDate());
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.i}</td><td>${fecha.toLocaleDateString('es-PE',{month:'short',year:'numeric'})}</td><td class="amort-result">S/ ${r.si.toFixed(2)}</td><td class="amort-result" style="color:var(--gold)">S/ ${r.amort.toFixed(2)}</td><td class="amort-result" style="color:var(--red)">S/ ${r.int.toFixed(2)}</td><td class="amort-result" style="font-weight:700">S/ ${r.cuota.toFixed(2)}</td><td class="amort-result" style="color:var(--text-muted)">S/ ${r.sf.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ─── SUNAT / RÉGIMEN ──────────────────────────────────
+function selectRegime(el, name) {
+  document.querySelectorAll('.regime-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ─── NOTIFICACIONES ───────────────────────────────────
+function toggleNotif() {
+  document.getElementById('notif-panel').classList.toggle('open');
+}
+
+// ─── CHARTS ───────────────────────────────────────────
+function initCharts() {
+  const gOpts = {
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7A7870',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7A7870',font:{size:11},callback:v=>'S/'+v.toLocaleString()}}},
+    animation:{duration:800}
+  };
+
+  // Flujo de Caja
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  new Chart(document.getElementById('chartFlujo'),{
+    type:'line',
+    data:{
+      labels:meses,
+      datasets:[
+        {label:'Ingresos',data:[18000,21000,19500,24000,22000,24800,26000,25000,28000,27000,29000,31000],borderColor:'#C9A84C',backgroundColor:'rgba(201,168,76,0.08)',tension:.4,fill:true,pointBackgroundColor:'#C9A84C',pointRadius:4},
+        {label:'Egresos',data:[14000,16000,15000,18000,16500,18200,19000,17500,20000,19000,21000,22000],borderColor:'#E05252',backgroundColor:'rgba(224,82,82,0.08)',tension:.4,fill:true,pointBackgroundColor:'#E05252',pointRadius:4}
+      ]
+    },
+    options:{...gOpts,plugins:{legend:{display:true,labels:{color:'#7A7870',font:{size:11}}}}}
+  });
+
+  // Activos vs Pasivos
+  new Chart(document.getElementById('chartAPP'),{
+    type:'bar',
+    data:{
+      labels:meses,
+      datasets:[
+        {label:'Activos',data:[78000,79000,80000,81500,83000,85400,85800,86200,87000,88000,89000,90000],backgroundColor:'rgba(201,168,76,0.7)',borderRadius:4},
+        {label:'Pasivos',data:[42000,41000,40000,39500,39000,38200,37500,37000,36500,36000,35500,35000],backgroundColor:'rgba(224,82,82,0.5)',borderRadius:4}
+      ]
+    },
+    options:{...gOpts,plugins:{legend:{display:true,labels:{color:'#7A7870',font:{size:11}}}}}
+  });
+
+  // Marcas
+  new Chart(document.getElementById('chartMarcas'),{
+    type:'bar',
+    data:{
+      labels:['Nike','Jordan','Adidas','New Balance','Puma','Converse'],
+      datasets:[{
+        data:[42,28,35,22,15,18],
+        backgroundColor:['#C9A84C','#E8C87A','#9A7A30','#7A7870','#4A4845','#C9A84C'],
+        borderRadius:4
+      }]
+    },
+    options:{...gOpts,indexAxis:'y',scales:{x:{...gOpts.scales.x,ticks:{color:'#7A7870',font:{size:11},callback:v=>v+' pares'}},y:{...gOpts.scales.y,ticks:{color:'#F0EDE8',font:{size:12}}}}}
+  });
+
+  // Financiamiento donut
+  new Chart(document.getElementById('chartFin'),{
+    type:'doughnut',
+    data:{
+      labels:['Capital Propio','Préstamo BCP','Tarjeta Interbank'],
+      datasets:[{data:[28000,12000,3000],backgroundColor:['#C9A84C','#E05252','#5B8DEF'],borderWidth:0,hoverOffset:8}]
+    },
+    options:{plugins:{legend:{position:'bottom',labels:{color:'#7A7870',font:{size:11},padding:12}}},animation:{duration:800},cutout:'65%'}
+  });
+}
+
+function renderFlujo2() {
+  const ctx = document.getElementById('chartFlujo2');
+  if(!ctx || ctx._chartInstance) return;
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  ctx._chartInstance = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:meses,
+      datasets:[
+        {label:'Ingresos',data:[18000,21000,19500,24000,22000,24800,26000,25000,28000,27000,29000,31000],backgroundColor:'rgba(76,175,130,0.7)',borderRadius:4},
+        {label:'Egresos',data:[-14000,-16000,-15000,-18000,-16500,-18200,-19000,-17500,-20000,-19000,-21000,-22000],backgroundColor:'rgba(224,82,82,0.5)',borderRadius:4}
+      ]
+    },
+    options:{
+      plugins:{legend:{display:true,labels:{color:'#7A7870',font:{size:11}}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7A7870',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7A7870',font:{size:11},callback:v=>'S/'+Math.abs(v).toLocaleString()}}},
+      animation:{duration:800}
+    }
+  });
+}
+
+// ─── DATE ─────────────────────────────────────────────
+function setDate() {
+  const d = new Date();
+  document.getElementById('date-badge').textContent = d.toLocaleDateString('es-PE',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+}
+
+// ─── FILTER DASHBOARD ─────────────────────────────────
+function filterDashboard(period) {
+  // Placeholder: in production would re-fetch data
+  console.log('Filter:', period);
+}
+
+// ─── INIT ─────────────────────────────────────────────
+function initApp() {
+  setDate();
+  initCharts();
+  renderActivos();
+  calcAmort();
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if(e.target===el) el.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
